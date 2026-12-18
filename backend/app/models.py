@@ -2,8 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import DateTime, ForeignKey, Numeric, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
     pass
@@ -29,3 +28,14 @@ class Employee(Base):
     salary: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
     department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), unique=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))
+
+    employee: Mapped[Employee] = relationship()
