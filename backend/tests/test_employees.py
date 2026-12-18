@@ -1,3 +1,14 @@
+import pytest
+
+from app.security import create_access_token
+
+
+@pytest.fixture
+def client(client, user):
+    client.headers["Authorization"] = f"Bearer {create_access_token(user.id)}"
+    return client
+
+
 def employee_data(department_id, **changes):
     data = {
         "first_name": "Amira",

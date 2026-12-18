@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException,Depends
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth import router as auth_router
 from app.database import engine
 from app.routes import router
+from app.auth import get_current_user
 
 app = FastAPI(title="HR AI Agent API")
 app.add_middleware(
@@ -14,7 +15,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(router)
+app.include_router(router, dependencies=[Depends(get_current_user)])
 app.include_router(auth_router)
 
 

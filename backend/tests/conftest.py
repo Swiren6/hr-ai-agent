@@ -36,7 +36,7 @@ def user(session, department):
     employee = Employee(
         first_name="Amira",
         last_name="Ben Salah",
-        email="amira.test@example.com",
+        email="rh.test@example.com",
         hire_date=date(2026, 1, 5),
         job_title="Développeuse",
         department_id=department.id,

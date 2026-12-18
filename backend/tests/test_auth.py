@@ -1,7 +1,9 @@
-from app.security import read_access_token
+from datetime import UTC, datetime, timedelta
+
+from app.security import create_access_token, read_access_token
 
 
-def login(client, email="amira.test@example.com", password="motdepasse-test"):
+def login(client, email="rh.test@example.com", password="motdepasse-test"):
     return client.post("/auth/login", data={"username": email, "password": password})
 
 
@@ -17,10 +19,18 @@ def test_wrong_password_is_refused(client, user):
 
     assert response.status_code == 401
 
-
-def test_archived_employee_cannot_login(client, user):
-    client.post(f"/employees/{user.employee_id}/archive")
+def test_archived_employee_cannot_login(client, user, session):
+    user.employee.archived_at = datetime.now(UTC)
+    session.commit()
 
     response = login(client)
 
     assert response.status_code == 401
+
+
+def test_employees_accept_a_valid_token(client, user):
+    token = login(client).json()["access_token"]
+
+    response = client.get("/employees", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
