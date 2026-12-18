@@ -65,3 +65,15 @@ def test_archived_employee_is_kept_but_not_listed(client, department):
     assert employee["id"] not in listed_ids
 
     assert client.get(f"/employees/{employee['id']}").status_code == 200
+
+
+def test_archiving_twice_keeps_the_first_date(client, department):
+    employee = client.post("/employees", json=employee_data(department.id)).json()
+
+    response1 = client.post(f"/employees/{employee['id']}/archive")
+    archived_at_1 = response1.json()["archived_at"]
+
+    response2 = client.post(f"/employees/{employee['id']}/archive")
+    archived_at_2 = response2.json()["archived_at"]
+
+    assert archived_at_1 == archived_at_2
