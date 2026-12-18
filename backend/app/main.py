@@ -1,5 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
+
+from app.database import engine
 
 app = FastAPI(title="HR AI Agent API")
 
@@ -15,3 +19,11 @@ def health() -> HealthResponse:
     return HealthResponse(status="ok", service="hr-ai-agent",version="0.1.0")
 
 
+@app.get("/health/db")
+def health_db() -> dict[str, str]:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except OperationalError:
+        raise HTTPException(status_code=503, detail="Base de données inaccessible")
+    return {"database": "ok"}
