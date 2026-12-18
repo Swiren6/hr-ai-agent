@@ -27,8 +27,3 @@ def create_access_token(user_id: int, lifetime: timedelta = TOKEN_LIFETIME) -> s
 def read_access_token(token: str) -> int:
     payload = jwt.decode(token, settings.jwt_secret, algorithms=[ALGORITHM])
     return int(payload["sub"])
-
-def test_token_contains_the_user_id():
-    token = create_access_token(user_id=42)
-
-    assert read_access_token(token) == 42

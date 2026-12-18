@@ -9,6 +9,7 @@ from app.security import (
     read_access_token,
     verify_password,
 )
+
 def test_password_is_not_stored_in_cleartext():
     password = "mysecretpassword"
     hashed_password = hash_password(password)
@@ -26,7 +27,14 @@ def test_expired_token_is_refused():
     with pytest.raises(jwt.ExpiredSignatureError):
         read_access_token(token)
 
+
+
+
 def test_token_contains_the_user_id():
     token = create_access_token(user_id=42)
 
     assert read_access_token(token) == 42
+
+
+
+

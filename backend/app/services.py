@@ -2,9 +2,9 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
-from app.models import Department, Employee
+from app.models import Department, Employee, User
 from app.schemas import EmployeeCreate, EmployeeUpdate
+from app.security import verify_password
 
 
 class EmailAlreadyUsed(Exception):
@@ -68,3 +68,20 @@ def archive_employee(session: Session, employee_id: int) -> Employee:
         employee.archived_at = datetime.now(UTC)
         session.commit()
     return employee
+
+
+class InvalidCredentials(Exception):
+    pass
+
+
+def authenticate(session: Session, email: str, password: str) -> User:
+    query = (
+        select(User)
+        .join(User.employee)
+        .where(Employee.email == email.lower(), Employee.archived_at.is_(None))
+    )
+    user = session.scalar(query)
+
+    if user is None or not verify_password(password, user.hashed_password):
+        raise InvalidCredentials
+    return user

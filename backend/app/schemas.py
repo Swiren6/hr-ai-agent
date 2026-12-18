@@ -39,3 +39,8 @@ class EmployeeUpdate(BaseModel):
     job_title: str = Field(default=None, min_length=1, max_length=100)
     salary: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=3)
     department_id: int = Field(default=None)
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
