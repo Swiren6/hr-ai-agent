@@ -42,10 +42,14 @@ hr-ai-agent/
 
 ```bash
 git clone https://github.com/Swiren6/hr-ai-agent.git
-cd hr-ai-agent/backend
+cd hr-ai-agent
+cp .env.example .env           # puis choisis ton mot de passe
+docker compose up -d
+cd backend
 python3 -m venv .venv
 source .venv/bin/activate      # Windows : .venv\Scripts\activate
-pip install "fastapi[standard]" pytest
+pip install -r requirements.txt
+alembic upgrade head
 fastapi dev app/main.py
 ```
 
