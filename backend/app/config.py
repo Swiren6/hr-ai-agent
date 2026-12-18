@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -12,6 +13,7 @@ class Settings(BaseSettings):
     postgres_password: str
     postgres_db: str
     postgres_host: str = "localhost"
+    jwt_secret: str = Field(min_length=32)
     postgres_port: int
 
 
