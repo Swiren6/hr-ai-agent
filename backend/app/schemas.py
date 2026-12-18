@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -28,3 +28,14 @@ class EmployeeRead(BaseModel):
     hire_date: date
     job_title: str
     department_id: int
+    archived_at: datetime | None
+
+
+class EmployeeUpdate(BaseModel):
+    first_name: str = Field(default=None, min_length=1, max_length=100)
+    last_name: str = Field(default=None, min_length=1, max_length=100)
+    civility: str | None = Field(default=None, max_length=10)
+    phone: str | None = Field(default=None, max_length=20)
+    job_title: str = Field(default=None, min_length=1, max_length=100)
+    salary: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=3)
+    department_id: int = Field(default=None)
