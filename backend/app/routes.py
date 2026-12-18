@@ -4,14 +4,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import services
-from app.auth import require_hr
+from app.auth import get_current_user, require_hr
+from app.models import Employee, User
 from app.database import get_session
-from app.models import Employee
 from app.schemas import EmployeeCreate, EmployeeRead, EmployeeUpdate
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 HR_ONLY = [Depends(require_hr)]
 
 
@@ -31,12 +32,14 @@ def list_employees(session: SessionDep) -> list[Employee]:
 
 
 @router.get("/{employee_id}", response_model=EmployeeRead)
-def get_employee(employee_id: int, session: SessionDep) -> Employee:
+def get_employee(employee_id: int, session: SessionDep, user: CurrentUser) -> Employee:
+    if not services.can_view_employee(user, employee_id):
+        raise HTTPException(status_code=403, detail="Tu ne peux voir que ta propre fiche")
     try:
         return services.get_employee(session, employee_id)
     except services.EmployeeNotFound:
         raise HTTPException(status_code=404, detail="Employé introuvable")
-
+    
 
 @router.patch("/{employee_id}", response_model=EmployeeRead, dependencies=HR_ONLY)
 def update_employee(employee_id: int, data: EmployeeUpdate, session: SessionDep) -> Employee:

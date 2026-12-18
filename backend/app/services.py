@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.models import Department, Employee, User
+from app.models import Department, Employee, Role, User
 from app.schemas import EmployeeCreate, EmployeeUpdate
 from app.security import verify_password
 
@@ -85,3 +85,7 @@ def authenticate(session: Session, email: str, password: str) -> User:
     if user is None or not verify_password(password, user.hashed_password):
         raise InvalidCredentials
     return user
+
+
+def can_view_employee(user: User, employee_id: int) -> bool:
+    return user.role == Role.HR or user.employee_id == employee_id
