@@ -4,6 +4,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
+from app.routes import router
+
 
 app = FastAPI(title="HR AI Agent API")
 app.add_middleware(
@@ -12,6 +14,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(router)
+
 
 class HealthResponse(BaseModel):
     status: str
