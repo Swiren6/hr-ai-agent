@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app import services
 from app.database import get_session
-from app.models import User
+from app.models import Role, User
 from app.schemas import Token
 from app.security import create_access_token, read_access_token
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -44,4 +44,10 @@ def get_current_user(
     user = session.get(User, user_id)
     if user is None or user.employee.archived_at is not None:
         raise error
+    return user
+
+
+def require_hr(user: Annotated[User, Depends(get_current_user)]) -> User:
+    if user.role != Role.HR:
+        raise HTTPException(status_code=403, detail="Action réservée à la RH")
     return user
