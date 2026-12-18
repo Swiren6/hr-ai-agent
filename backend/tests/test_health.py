@@ -10,3 +10,11 @@ def test_health_returns_ok():
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "service": "hr-ai-agent","version": "0.1.0"}
 
+
+def test_cors_allows_frontend():
+    response = client.options("/health", headers={
+        "Origin": "http://localhost:3000",
+        "Access-Control-Request-Method": "GET",
+    })
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"

@@ -2,11 +2,16 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
-
+from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
 
 app = FastAPI(title="HR AI Agent API")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class HealthResponse(BaseModel):
     status: str
