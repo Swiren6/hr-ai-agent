@@ -44,3 +44,11 @@ def update_employee(employee_id: int, data: EmployeeUpdate, session: SessionDep)
         raise HTTPException(status_code=404, detail="Employé introuvable")
     except services.DepartmentNotFound:
         raise HTTPException(status_code=404, detail="Département introuvable")
+
+
+@router.post("/{employee_id}/archive", response_model=EmployeeRead)
+def archive_employee(employee_id: int, session: SessionDep) -> Employee:
+    try:
+        return services.archive_employee(session, employee_id)
+    except services.EmployeeNotFound:
+        raise HTTPException(status_code=404, detail="Employé introuvable")

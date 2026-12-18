@@ -52,3 +52,16 @@ def test_update_changes_only_the_sent_fields(client, department):
 
     assert response.status_code == 200
     assert response.json() == employee | {"job_title": "Lead"}
+
+def test_archived_employee_is_kept_but_not_listed(client, department):
+    employee = client.post("/employees", json=employee_data(department.id)).json()
+
+    response = client.post(f"/employees/{employee['id']}/archive")
+
+    assert response.status_code == 200
+    assert response.json()["archived_at"] is not None
+
+    listed_ids = [item["id"] for item in client.get("/employees").json()]
+    assert employee["id"] not in listed_ids
+
+    assert client.get(f"/employees/{employee['id']}").status_code == 200

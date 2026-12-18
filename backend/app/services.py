@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -57,4 +59,12 @@ def update_employee(session: Session, employee_id: int, data: EmployeeUpdate) ->
     for field, value in changes.items():
         setattr(employee, field, value)
     session.commit()
+    return employee
+
+
+def archive_employee(session: Session, employee_id: int) -> Employee:
+    employee = get_employee(session, employee_id)
+    if employee.archived_at is None:
+        employee.archived_at = datetime.now(UTC)
+        session.commit()
     return employee
