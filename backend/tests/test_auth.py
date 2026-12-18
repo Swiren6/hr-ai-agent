@@ -34,3 +34,23 @@ def test_employees_accept_a_valid_token(client, user):
     response = client.get("/employees", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 200
+    
+#exercice 2:
+def test_employees_require_a_token(client):
+    response = client.get("/employees")
+
+    # Vérifier : quel code quand on n'est pas connecté ?
+    assert response.status_code == 401
+
+
+
+def test_expired_token_cannot_read_employees(client, user):
+    # Préparer : un token déjà expiré, pour user.id
+    token = create_access_token(user.id, lifetime=timedelta(seconds=-1))
+
+    # Agir
+    response = client.get("/employees", headers={"Authorization": f"Bearer {token}"})
+
+    # Vérifier : la requête est refusée
+    assert response.status_code == 401
+    
